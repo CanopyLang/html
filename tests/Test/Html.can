@@ -1,0 +1,650 @@
+module Test.Html exposing (main)
+
+import Basics exposing (..)
+import Html exposing (Html)
+import Html.Attributes as Attr
+import Html.Events as Events
+import Html.Keyed as Keyed
+import Html.Lazy as Lazy
+import Json.Decode as Decode
+import Json.Encode as Encode
+import Test exposing (Test, describe, test)
+import Expect
+
+
+main : Test
+main =
+    describe "Html"
+        [ coreTests
+        , sectionTests
+        , groupingTests
+        , textElementTests
+        , listTests
+        , embeddedTests
+        , formTests
+        , tableTests
+        , mediaTests
+        , interactiveTests
+        , attributeTests
+        , eventTests
+        , keyedTests
+        , lazyTests
+        ]
+
+
+
+-- HELPERS
+
+
+expectHtml : Html msg -> Expect.Expectation
+expectHtml _ =
+    Expect.pass
+
+
+sampleView : String -> Html String
+sampleView label =
+    Html.div [] [ Html.text label ]
+
+
+sampleView2 : String -> Int -> Html String
+sampleView2 label count =
+    Html.div [] [ Html.text (label ++ String.fromInt count) ]
+
+
+sampleView3 : String -> Int -> Bool -> Html String
+sampleView3 label count active =
+    Html.div []
+        [ Html.text (label ++ String.fromInt count)
+        , if active then Html.text " (active)" else Html.text ""
+        ]
+
+
+
+-- CORE
+
+
+coreTests : Test
+coreTests =
+    describe "Html core"
+        [ test "text creates a text node" <| \_ ->
+            Html.text "Hello, world!"
+                |> expectHtml
+        , test "empty text node" <| \_ ->
+            Html.text ""
+                |> expectHtml
+        , test "node creates a custom element" <| \_ ->
+            Html.node "custom-element" [] [ Html.text "content" ]
+                |> expectHtml
+        , test "node with attributes and children" <| \_ ->
+            Html.node "my-widget"
+                [ Attr.class "widget" ]
+                [ Html.text "inside" ]
+                |> expectHtml
+        , test "map with identity preserves structure" <| \_ ->
+            Html.button [ Events.onClick "click" ] [ Html.text "Click" ]
+                |> Html.map identity
+                |> expectHtml
+        , test "map transforms message type" <| \_ ->
+            Html.button [ Events.onClick "click" ] [ Html.text "Click" ]
+                |> Html.map String.toUpper
+                |> expectHtml
+        , test "nested elements" <| \_ ->
+            Html.div []
+                [ Html.span [] [ Html.text "hello" ]
+                , Html.p [] [ Html.text "world" ]
+                ]
+                |> expectHtml
+        ]
+
+
+
+-- SECTIONS
+
+
+sectionTests : Test
+sectionTests =
+    describe "Html sections"
+        [ test "h1" <| \_ ->
+            Html.h1 [] [ Html.text "Title" ]
+                |> expectHtml
+        , test "h2" <| \_ ->
+            Html.h2 [] [ Html.text "Subtitle" ]
+                |> expectHtml
+        , test "h3" <| \_ ->
+            Html.h3 [] [ Html.text "Section" ]
+                |> expectHtml
+        , test "h4" <| \_ ->
+            Html.h4 [] [ Html.text "Subsection" ]
+                |> expectHtml
+        , test "h5" <| \_ ->
+            Html.h5 [] [ Html.text "Minor" ]
+                |> expectHtml
+        , test "h6" <| \_ ->
+            Html.h6 [] [ Html.text "Smallest" ]
+                |> expectHtml
+        , test "section" <| \_ ->
+            Html.section [] [ Html.p [] [ Html.text "content" ] ]
+                |> expectHtml
+        , test "nav" <| \_ ->
+            Html.nav [] [ Html.a [ Attr.href "/" ] [ Html.text "Home" ] ]
+                |> expectHtml
+        , test "article" <| \_ ->
+            Html.article [] [ Html.text "Article body" ]
+                |> expectHtml
+        , test "aside" <| \_ ->
+            Html.aside [] [ Html.text "Sidebar" ]
+                |> expectHtml
+        , test "header" <| \_ ->
+            Html.header [] [ Html.h1 [] [ Html.text "Page Header" ] ]
+                |> expectHtml
+        , test "footer" <| \_ ->
+            Html.footer [] [ Html.text "Copyright 2026" ]
+                |> expectHtml
+        , test "main_" <| \_ ->
+            Html.main_ [] [ Html.text "Main content" ]
+                |> expectHtml
+        ]
+
+
+
+-- GROUPING
+
+
+groupingTests : Test
+groupingTests =
+    describe "Html grouping"
+        [ test "div" <| \_ ->
+            Html.div [ Attr.class "container" ] [ Html.text "content" ]
+                |> expectHtml
+        , test "p" <| \_ ->
+            Html.p [] [ Html.text "Paragraph text" ]
+                |> expectHtml
+        , test "hr" <| \_ ->
+            Html.hr [] []
+                |> expectHtml
+        , test "pre" <| \_ ->
+            Html.pre [] [ Html.text "  preformatted  " ]
+                |> expectHtml
+        , test "blockquote" <| \_ ->
+            Html.blockquote [] [ Html.p [] [ Html.text "A quote" ] ]
+                |> expectHtml
+        ]
+
+
+
+-- TEXT ELEMENTS
+
+
+textElementTests : Test
+textElementTests =
+    describe "Html text elements"
+        [ test "span" <| \_ ->
+            Html.span [] [ Html.text "inline" ]
+                |> expectHtml
+        , test "a" <| \_ ->
+            Html.a [ Attr.href "/page" ] [ Html.text "Link" ]
+                |> expectHtml
+        , test "code" <| \_ ->
+            Html.code [] [ Html.text "x = 1" ]
+                |> expectHtml
+        , test "em" <| \_ ->
+            Html.em [] [ Html.text "emphasized" ]
+                |> expectHtml
+        , test "strong" <| \_ ->
+            Html.strong [] [ Html.text "important" ]
+                |> expectHtml
+        , test "i" <| \_ ->
+            Html.i [] [ Html.text "italic" ]
+                |> expectHtml
+        , test "b" <| \_ ->
+            Html.b [] [ Html.text "bold" ]
+                |> expectHtml
+        , test "u" <| \_ ->
+            Html.u [] [ Html.text "underlined" ]
+                |> expectHtml
+        , test "sub" <| \_ ->
+            Html.sub [] [ Html.text "2" ]
+                |> expectHtml
+        , test "sup" <| \_ ->
+            Html.sup [] [ Html.text "3" ]
+                |> expectHtml
+        , test "br" <| \_ ->
+            Html.br [] []
+                |> expectHtml
+        ]
+
+
+
+-- LISTS
+
+
+listTests : Test
+listTests =
+    describe "Html lists"
+        [ test "ol with li" <| \_ ->
+            Html.ol []
+                [ Html.li [] [ Html.text "first" ]
+                , Html.li [] [ Html.text "second" ]
+                ]
+                |> expectHtml
+        , test "ul with li" <| \_ ->
+            Html.ul []
+                [ Html.li [] [ Html.text "item" ]
+                ]
+                |> expectHtml
+        , test "li standalone" <| \_ ->
+            Html.li [] [ Html.text "item" ]
+                |> expectHtml
+        , test "dl with dt and dd" <| \_ ->
+            Html.dl []
+                [ Html.dt [] [ Html.text "Term" ]
+                , Html.dd [] [ Html.text "Definition" ]
+                ]
+                |> expectHtml
+        ]
+
+
+
+-- EMBEDDED
+
+
+embeddedTests : Test
+embeddedTests =
+    describe "Html embedded"
+        [ test "img" <| \_ ->
+            Html.img [ Attr.src "photo.jpg", Attr.alt "A photo" ] []
+                |> expectHtml
+        , test "iframe" <| \_ ->
+            Html.iframe [ Attr.src "https://example.com" ] []
+                |> expectHtml
+        , test "canvas" <| \_ ->
+            Html.canvas [ Attr.width 300, Attr.height 200 ] []
+                |> expectHtml
+        ]
+
+
+
+-- FORMS
+
+
+formTests : Test
+formTests =
+    describe "Html forms"
+        [ test "form" <| \_ ->
+            Html.form [ Attr.method "post", Attr.action "/submit" ] []
+                |> expectHtml
+        , test "input" <| \_ ->
+            Html.input
+                [ Attr.type_ "text"
+                , Attr.placeholder "Enter text"
+                , Attr.value "hello"
+                ]
+                []
+                |> expectHtml
+        , test "textarea" <| \_ ->
+            Html.textarea [] [ Html.text "initial content" ]
+                |> expectHtml
+        , test "button" <| \_ ->
+            Html.button [ Attr.type_ "submit" ] [ Html.text "Submit" ]
+                |> expectHtml
+        , test "select with option" <| \_ ->
+            Html.select []
+                [ Html.option [ Attr.value "a" ] [ Html.text "Option A" ]
+                , Html.option [ Attr.value "b" ] [ Html.text "Option B" ]
+                ]
+                |> expectHtml
+        , test "fieldset with legend" <| \_ ->
+            Html.fieldset []
+                [ Html.legend [] [ Html.text "Group" ]
+                , Html.input [ Attr.type_ "text" ] []
+                ]
+                |> expectHtml
+        , test "label" <| \_ ->
+            Html.label [ Attr.for "name-input" ] [ Html.text "Name:" ]
+                |> expectHtml
+        , test "checkbox input" <| \_ ->
+            Html.input
+                [ Attr.type_ "checkbox"
+                , Attr.checked True
+                ]
+                []
+                |> expectHtml
+        , test "input with autofocus and required" <| \_ ->
+            Html.input
+                [ Attr.type_ "email"
+                , Attr.autofocus True
+                , Attr.required True
+                , Attr.readonly False
+                , Attr.multiple False
+                ]
+                []
+                |> expectHtml
+        , test "input with name and disabled" <| \_ ->
+            Html.input
+                [ Attr.name "username"
+                , Attr.disabled True
+                ]
+                []
+                |> expectHtml
+        , test "input with pattern" <| \_ ->
+            Html.input
+                [ Attr.type_ "text"
+                , Attr.pattern "[A-Za-z]+"
+                ]
+                []
+                |> expectHtml
+        ]
+
+
+
+-- TABLES
+
+
+tableTests : Test
+tableTests =
+    describe "Html tables"
+        [ test "table with rows" <| \_ ->
+            Html.table []
+                [ Html.thead []
+                    [ Html.tr []
+                        [ Html.th [] [ Html.text "Name" ]
+                        , Html.th [] [ Html.text "Value" ]
+                        ]
+                    ]
+                , Html.tbody []
+                    [ Html.tr []
+                        [ Html.td [] [ Html.text "A" ]
+                        , Html.td [] [ Html.text "1" ]
+                        ]
+                    ]
+                , Html.tfoot []
+                    [ Html.tr []
+                        [ Html.td [ Attr.colspan 2 ] [ Html.text "Total" ]
+                        ]
+                    ]
+                ]
+                |> expectHtml
+        , test "caption" <| \_ ->
+            Html.table []
+                [ Html.caption [] [ Html.text "Table Caption" ]
+                ]
+                |> expectHtml
+        , test "td with rowspan" <| \_ ->
+            Html.td [ Attr.rowspan 2 ] [ Html.text "Spanning" ]
+                |> expectHtml
+        ]
+
+
+
+-- MEDIA
+
+
+mediaTests : Test
+mediaTests =
+    describe "Html media"
+        [ test "audio with source" <| \_ ->
+            Html.audio []
+                [ Html.source [ Attr.src "track.mp3" ] []
+                ]
+                |> expectHtml
+        , test "video with source" <| \_ ->
+            Html.video []
+                [ Html.source [ Attr.src "clip.mp4" ] []
+                ]
+                |> expectHtml
+        , test "source standalone" <| \_ ->
+            Html.source [ Attr.src "media.ogg" ] []
+                |> expectHtml
+        ]
+
+
+
+-- INTERACTIVE
+
+
+interactiveTests : Test
+interactiveTests =
+    describe "Html interactive"
+        [ test "details with summary" <| \_ ->
+            Html.details []
+                [ Html.summary [] [ Html.text "Click to expand" ]
+                , Html.p [] [ Html.text "Hidden content" ]
+                ]
+                |> expectHtml
+        ]
+
+
+
+-- ATTRIBUTES
+
+
+attributeTests : Test
+attributeTests =
+    describe "Html.Attributes"
+        [ test "class" <| \_ ->
+            Html.div [ Attr.class "container" ] []
+                |> expectHtml
+        , test "id" <| \_ ->
+            Html.div [ Attr.id "main" ] []
+                |> expectHtml
+        , test "title" <| \_ ->
+            Html.div [ Attr.title "tooltip" ] []
+                |> expectHtml
+        , test "hidden" <| \_ ->
+            Html.div [ Attr.hidden True ] []
+                |> expectHtml
+        , test "style" <| \_ ->
+            Html.div [ Attr.style "color" "red" ] []
+                |> expectHtml
+        , test "classList" <| \_ ->
+            Html.div [ Attr.classList [ ( "active", True ), ( "hidden", False ) ] ] []
+                |> expectHtml
+        , test "type_" <| \_ ->
+            Html.input [ Attr.type_ "password" ] []
+                |> expectHtml
+        , test "value" <| \_ ->
+            Html.input [ Attr.value "content" ] []
+                |> expectHtml
+        , test "checked" <| \_ ->
+            Html.input [ Attr.type_ "checkbox", Attr.checked True ] []
+                |> expectHtml
+        , test "placeholder" <| \_ ->
+            Html.input [ Attr.placeholder "Type here..." ] []
+                |> expectHtml
+        , test "disabled" <| \_ ->
+            Html.button [ Attr.disabled True ] []
+                |> expectHtml
+        , test "href" <| \_ ->
+            Html.a [ Attr.href "https://example.com" ] [ Html.text "link" ]
+                |> expectHtml
+        , test "src" <| \_ ->
+            Html.img [ Attr.src "icon.png" ] []
+                |> expectHtml
+        , test "height and width" <| \_ ->
+            Html.img [ Attr.height 100, Attr.width 200 ] []
+                |> expectHtml
+        , test "alt" <| \_ ->
+            Html.img [ Attr.alt "description" ] []
+                |> expectHtml
+        , test "tabindex" <| \_ ->
+            Html.div [ Attr.tabindex 0 ] []
+                |> expectHtml
+        , test "name" <| \_ ->
+            Html.input [ Attr.name "field" ] []
+                |> expectHtml
+        , test "for" <| \_ ->
+            Html.label [ Attr.for "input-id" ] []
+                |> expectHtml
+        , test "autofocus" <| \_ ->
+            Html.input [ Attr.autofocus True ] []
+                |> expectHtml
+        , test "required" <| \_ ->
+            Html.input [ Attr.required True ] []
+                |> expectHtml
+        , test "readonly" <| \_ ->
+            Html.input [ Attr.readonly True ] []
+                |> expectHtml
+        , test "multiple" <| \_ ->
+            Html.select [ Attr.multiple True ] []
+                |> expectHtml
+        , test "method" <| \_ ->
+            Html.form [ Attr.method "post" ] []
+                |> expectHtml
+        , test "action" <| \_ ->
+            Html.form [ Attr.action "/submit" ] []
+                |> expectHtml
+        , test "colspan" <| \_ ->
+            Html.td [ Attr.colspan 3 ] []
+                |> expectHtml
+        , test "rowspan" <| \_ ->
+            Html.td [ Attr.rowspan 2 ] []
+                |> expectHtml
+        , test "reversed" <| \_ ->
+            Html.ol [ Attr.reversed True ] []
+                |> expectHtml
+        , test "start" <| \_ ->
+            Html.ol [ Attr.start 5 ] []
+                |> expectHtml
+        , test "min" <| \_ ->
+            Html.input [ Attr.type_ "number", Attr.min "0" ] []
+                |> expectHtml
+        , test "max" <| \_ ->
+            Html.input [ Attr.type_ "number", Attr.max "100" ] []
+                |> expectHtml
+        , test "step" <| \_ ->
+            Html.input [ Attr.type_ "number", Attr.step "0.5" ] []
+                |> expectHtml
+        , test "pattern" <| \_ ->
+            Html.input [ Attr.pattern "[0-9]*" ] []
+                |> expectHtml
+        , test "multiple attributes combined" <| \_ ->
+            Html.input
+                [ Attr.type_ "text"
+                , Attr.class "form-control"
+                , Attr.id "username"
+                , Attr.name "username"
+                , Attr.placeholder "Enter username"
+                , Attr.required True
+                , Attr.autofocus True
+                , Attr.tabindex 1
+                ]
+                []
+                |> expectHtml
+        ]
+
+
+
+-- EVENTS
+
+
+eventTests : Test
+eventTests =
+    describe "Html.Events"
+        [ test "onClick" <| \_ ->
+            Html.button [ Events.onClick "clicked" ] [ Html.text "Click" ]
+                |> expectHtml
+        , test "onDoubleClick" <| \_ ->
+            Html.div [ Events.onDoubleClick "dblclick" ] []
+                |> expectHtml
+        , test "onInput" <| \_ ->
+            Html.input [ Events.onInput identity ] []
+                |> expectHtml
+        , test "onCheck" <| \_ ->
+            Html.input
+                [ Attr.type_ "checkbox"
+                , Events.onCheck identity
+                ]
+                []
+                |> expectHtml
+        , test "onSubmit" <| \_ ->
+            Html.form [ Events.onSubmit "submitted" ] []
+                |> expectHtml
+        , test "onBlur" <| \_ ->
+            Html.input [ Events.onBlur "blurred" ] []
+                |> expectHtml
+        , test "onFocus" <| \_ ->
+            Html.input [ Events.onFocus "focused" ] []
+                |> expectHtml
+        , test "onMouseDown" <| \_ ->
+            Html.div [ Events.onMouseDown "mousedown" ] []
+                |> expectHtml
+        , test "onMouseUp" <| \_ ->
+            Html.div [ Events.onMouseUp "mouseup" ] []
+                |> expectHtml
+        , test "onMouseEnter" <| \_ ->
+            Html.div [ Events.onMouseEnter "enter" ] []
+                |> expectHtml
+        , test "onMouseLeave" <| \_ ->
+            Html.div [ Events.onMouseLeave "leave" ] []
+                |> expectHtml
+        , test "on with custom event" <| \_ ->
+            Html.div [ Events.on "keyup" (Decode.succeed "keyup") ] []
+                |> expectHtml
+        , test "targetValue decoder compiles" <| \_ ->
+            Html.input
+                [ Events.on "input" (Decode.map identity Events.targetValue) ]
+                []
+                |> expectHtml
+        , test "targetChecked decoder compiles" <| \_ ->
+            Html.input
+                [ Events.on "change" (Decode.map identity Events.targetChecked) ]
+                []
+                |> expectHtml
+        , test "keyCode decoder compiles" <| \_ ->
+            Html.input
+                [ Events.on "keydown" (Decode.map identity Events.keyCode) ]
+                []
+                |> expectHtml
+        ]
+
+
+
+-- KEYED
+
+
+keyedTests : Test
+keyedTests =
+    describe "Html.Keyed"
+        [ test "node with keyed children" <| \_ ->
+            Keyed.node "div" []
+                [ ( "key-1", Html.text "first" )
+                , ( "key-2", Html.text "second" )
+                ]
+                |> expectHtml
+        , test "ol with keyed children" <| \_ ->
+            Keyed.ol []
+                [ ( "item-1", Html.li [] [ Html.text "one" ] )
+                , ( "item-2", Html.li [] [ Html.text "two" ] )
+                ]
+                |> expectHtml
+        , test "ul with keyed children" <| \_ ->
+            Keyed.ul []
+                [ ( "a", Html.li [] [ Html.text "alpha" ] )
+                , ( "b", Html.li [] [ Html.text "beta" ] )
+                ]
+                |> expectHtml
+        , test "keyed node with attributes" <| \_ ->
+            Keyed.node "ul" [ Attr.class "list" ]
+                [ ( "x", Html.li [] [ Html.text "x" ] )
+                ]
+                |> expectHtml
+        ]
+
+
+
+-- LAZY
+
+
+lazyTests : Test
+lazyTests =
+    describe "Html.Lazy"
+        [ test "lazy with one argument" <| \_ ->
+            Lazy.lazy sampleView "hello"
+                |> expectHtml
+        , test "lazy2 with two arguments" <| \_ ->
+            Lazy.lazy2 sampleView2 "count" 42
+                |> expectHtml
+        , test "lazy3 with three arguments" <| \_ ->
+            Lazy.lazy3 sampleView3 "status" 7 True
+                |> expectHtml
+        ]

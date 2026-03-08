@@ -7,6 +7,7 @@ module Html.Events exposing
   , onBlur, onFocus
   , on, stopPropagationOn, preventDefaultOn, custom
   , targetValue, targetChecked, keyCode
+  , alwaysStop, alwaysPreventDefault
   )
 
 {-|

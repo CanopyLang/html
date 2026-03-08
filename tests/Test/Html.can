@@ -834,6 +834,12 @@ attributeTests =
         , test "attribute has correct value" <| \_ ->
             TestHelper.getAttrValue (Attr.attribute "data-id" "123")
                 |> Expect.equal "123"
+        , test "accesskey attribute has correct key" <| \_ ->
+            TestHelper.getAttrKey (Attr.accesskey 'a')
+                |> Expect.equal "accessKey"
+        , test "accesskey attribute has correct value" <| \_ ->
+            TestHelper.getAttrValue (Attr.accesskey 's')
+                |> Expect.equal "s"
         ]
 
 
@@ -931,6 +937,12 @@ eventTests =
         , test "on with custom event" <| \_ ->
             TestHelper.getAttrKey (Events.on "keyup" (Decode.succeed "keyup"))
                 |> Expect.equal "keyup"
+        , test "alwaysStop wraps value with True" <| \_ ->
+            Events.alwaysStop "msg"
+                |> Expect.equal ( "msg", True )
+        , test "alwaysPreventDefault wraps value with True" <| \_ ->
+            Events.alwaysPreventDefault "msg"
+                |> Expect.equal ( "msg", True )
         ]
 
 

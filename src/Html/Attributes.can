@@ -477,7 +477,15 @@ completed by the browser.
 -}
 autocomplete : Bool -> Attribute msg
 autocomplete bool =
-  stringProperty "autocomplete" (if bool then "on" else "off")
+  stringProperty "autocomplete" (autocompleteSetting bool)
+
+
+{-| Convert a boolean autocomplete flag to the HTML attribute value string.
+Returns "on" for True and "off" for False.
+-}
+autocompleteSetting : Bool -> String
+autocompleteSetting bool =
+  if bool then "on" else "off"
 
 
 {-| The element should be automatically focused after the page loaded.

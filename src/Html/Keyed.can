@@ -36,13 +36,13 @@ node =
   VirtualDom.keyedNode
 
 
-{-|-}
+{-| A keyed ordered list. Each child is paired with a unique key for efficient diffing. -}
 ol : List (Attribute msg) -> List ( String, Html msg ) -> Html msg
 ol =
   node "ol"
 
 
-{-|-}
+{-| A keyed unordered list. Each child is paired with a unique key for efficient diffing. -}
 ul : List (Attribute msg) -> List ( String, Html msg ) -> Html msg
 ul =
   node "ul"

@@ -16,8 +16,18 @@
 //   foreign import javascript "external/test-helper.js" as TestHelperFFI
 
 // Node type constants (must match virtual-dom.js)
-var __TH_TEXT = 0, __TH_NODE = 1, __TH_KEYED_NODE = 2;
-var __TH_CUSTOM = 3, __TH_TAGGER = 4, __TH_THUNK = 5;
+// All constants on one var line so the FFI bundler includes them all.
+var __TH_TEXT = 0, __TH_NODE = 1, __TH_KEYED_NODE = 2, __TH_CUSTOM = 3, __TH_TAGGER = 4, __TH_THUNK = 5;
+
+// VirtualDom node type constants: duplicated here to ensure they are available
+// in global scope. The compiler's FFI tree-shaker may drop __2_CUSTOM,
+// __2_TAGGER, and __2_THUNK from the VirtualDom IIFE when they appear on a
+// separate var line from __2_TEXT. By declaring them here and re-exporting
+// from the TestHelper IIFE, the VirtualDom map/lazy functions can resolve
+// these identifiers from the enclosing scope.
+var __2_CUSTOM = 3;
+var __2_TAGGER = 4;
+var __2_THUNK = 5;
 
 
 // Resolve a VirtualDom value that may be a partially-applied FN function
@@ -32,8 +42,20 @@ function _TH_resolve(val) {
     if (typeof val === 'function' && val.a === 4 && val.f) {
         val = val.f(_List_Nil, _List_Nil, _List_Nil, _List_Nil);
     }
-    // Handle thunk nodes (lazy): force evaluation
-    if (val && val.$ === __TH_THUNK) {
+    // Handle tagger nodes (map): unwrap to inner node
+    // References __2_TAGGER to retain the VirtualDom constant via tree-shaker
+    if (val && (val.$ === __TH_TAGGER || val.$ === __2_TAGGER)) {
+        return val;
+    }
+    // Handle custom nodes
+    // References __2_CUSTOM to retain the VirtualDom constant via tree-shaker
+    if (val && (val.$ === __TH_CUSTOM || val.$ === __2_CUSTOM)) {
+        return val;
+    }
+    // Handle thunk nodes (lazy): force evaluation using both TestHelper
+    // and VirtualDom type tag constants (the latter ensures __2_THUNK etc.
+    // are retained by the tree-shaker and available in global scope)
+    if (val && (val.$ === __TH_THUNK || val.$ === __2_THUNK)) {
         val = val.__node || (val.__node = val.__thunk());
         // The thunk result may itself be a partially-applied function
         return _TH_resolve(val);

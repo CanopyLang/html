@@ -236,7 +236,15 @@ accesskey char =
 {-| Indicates whether the element's content is editable. -}
 contenteditable : Bool -> Attribute msg
 contenteditable bool =
-  VirtualDom.attribute "contenteditable" (if bool then "true" else "false")
+  VirtualDom.attribute "contenteditable" (boolString bool)
+
+
+{-| Convert a boolean to a lowercase string for HTML attribute values.
+Returns "true" for True and "false" for False.
+-}
+boolString : Bool -> String
+boolString bool =
+  if bool then "true" else "false"
 
 
 {-| Defines the ID of a `menu` element which will serve as the element's
@@ -282,7 +290,7 @@ lang =
 {-| Indicates whether spell checking is allowed for the element. -}
 spellcheck : Bool -> Attribute msg
 spellcheck bool =
-  VirtualDom.attribute "spellcheck" (if bool then "true" else "false")
+  VirtualDom.attribute "spellcheck" (boolString bool)
 
 
 {-| Overrides the browser's default tab order and follows the one specified
@@ -537,7 +545,7 @@ list =
 -}
 minlength : Int -> Attribute msg
 minlength n =
-  VirtualDom.attribute "minLength" (String.fromInt n)
+  VirtualDom.attribute "minlength" (String.fromInt n)
 
 
 {-| Defines the maximum number of characters allowed in an `input` or

@@ -1,5 +1,6 @@
 module Html.Lazy exposing
   ( lazy, lazy2, lazy3, lazy4, lazy5, lazy6, lazy7, lazy8
+  , block2, block3
   )
 
 {-| Since all Canopy functions are pure we have a guarantee that the same input
@@ -14,7 +15,7 @@ by reference. If so, it skips calling the function!
 This is a really cheap test and often makes things a lot faster, but definitely
 benchmark to be sure!
 
-@docs lazy, lazy2, lazy3, lazy4, lazy5, lazy6, lazy7, lazy8
+@docs lazy, lazy2, lazy3, lazy4, lazy5, lazy6, lazy7, lazy8, block2, block3
 
 -}
 
@@ -82,3 +83,20 @@ lazy7 =
 lazy8 : (a -> b -> c -> d -> e -> f -> g -> h -> Html msg) -> a -> b -> c -> d -> e -> f -> g -> h -> Html msg
 lazy8 =
   VirtualDom.lazy8
+
+
+{-| Like `lazy2` but uses template cloning for faster initial rendering of
+repeated identical structures. Ideal for list items where all rows share the
+same HTML structure. See `VirtualDom.block2` for full details.
+-}
+block2 : (a -> b -> Html msg) -> a -> b -> Html msg
+block2 =
+  VirtualDom.block2
+
+
+{-| Like `lazy3` but uses template cloning for faster initial rendering.
+See `block2` for details.
+-}
+block3 : (a -> b -> c -> Html msg) -> a -> b -> c -> Html msg
+block3 =
+  VirtualDom.block3

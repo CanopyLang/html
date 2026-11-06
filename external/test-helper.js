@@ -56,7 +56,7 @@ function _TH_resolve(val) {
     // and VirtualDom type tag constants (the latter ensures __2_THUNK etc.
     // are retained by the tree-shaker and available in global scope)
     if (val && (val.$ === __TH_THUNK || val.$ === __2_THUNK)) {
-        val = val.__node || (val.__node = val.__thunk());
+        val = _VirtualDom_forceThunk(val);
         // The thunk result may itself be a partially-applied function
         return _TH_resolve(val);
     }

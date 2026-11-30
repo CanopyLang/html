@@ -18,6 +18,7 @@ module Html exposing
   , small, cite, dfn, abbr, time, var, samp, kbd, s, q
   , mark, ruby, rt, rp, bdi, bdo, wbr
   , details, summary, menuitem, menu
+  , picture, dialog, search, template, slot
   )
 
 {-| This file is organized roughly in order of popularity. The tags which you'd
@@ -81,6 +82,9 @@ expect to use frequently will be closer to the top.
 
 ## Interactive Elements
 @docs details, summary, menuitem, menu
+
+### Newer Elements
+@docs picture, dialog, search, template, slot
 
 -}
 
@@ -918,3 +922,33 @@ menuitem =
 menu : List (Attribute msg) -> List (Html msg) -> Html msg
 menu =
   VirtualDom.node "menu"
+
+
+{-| Offers several sources for one `img`. The browser picks the one that fits. -}
+picture : List (Attribute msg) -> List (Html msg) -> Html msg
+picture =
+  VirtualDom.node "picture"
+
+
+{-| Represents a dialog box or another interactive part, such as an alert. -}
+dialog : List (Attribute msg) -> List (Html msg) -> Html msg
+dialog =
+  VirtualDom.node "dialog"
+
+
+{-| Contains the controls for searching or filtering. -}
+search : List (Attribute msg) -> List (Html msg) -> Html msg
+search =
+  VirtualDom.node "search"
+
+
+{-| Holds markup that is not shown. -}
+template : List (Attribute msg) -> List (Html msg) -> Html msg
+template =
+  VirtualDom.node "template"
+
+
+{-| A place in a web component that its user fills in. -}
+slot : List (Attribute msg) -> List (Html msg) -> Html msg
+slot =
+  VirtualDom.node "slot"

@@ -17,6 +17,7 @@ module Html.Attributes exposing
   , accesskey, contenteditable, contextmenu, dir, draggable, dropzone
   , itemprop, lang, spellcheck, tabindex
   , cite, datetime, pubdate, manifest
+  , muted, playsinline, loading, srcset, sizes, inputmode, enterkeyhint, inert, popover
   )
 
 {-| Helper functions for HTML attributes. They are organized roughly by
@@ -73,6 +74,9 @@ Attributes that can be attached to any HTML tag but are less commonly used.
 
 # Miscellaneous
 @docs cite, datetime, pubdate, manifest
+
+# Newer Attributes
+@docs muted, playsinline, loading, srcset, sizes, inputmode, enterkeyhint, inert, popover
 
 -}
 
@@ -899,3 +903,57 @@ scope =
 manifest : String -> Attribute msg
 manifest =
   VirtualDom.attribute "manifest"
+
+
+{-| Whether the sound of an `audio` or `video` is off. -}
+muted : Bool -> Attribute msg
+muted =
+  boolProperty "muted"
+
+
+{-| Whether a `video` plays in the page instead of full screen on a phone. -}
+playsinline : Bool -> Attribute msg
+playsinline =
+  boolProperty "playsInline"
+
+
+{-| Set to `lazy` to load an `img` or `iframe` only when it is about to be seen. -}
+loading : String -> Attribute msg
+loading =
+  VirtualDom.attribute "loading"
+
+
+{-| The sources of an `img` or `source` for different widths or densities. -}
+srcset : String -> Attribute msg
+srcset =
+  VirtualDom.attribute "srcset"
+
+
+{-| The width an `img` or `source` with `srcset` takes in the layout. -}
+sizes : String -> Attribute msg
+sizes =
+  VirtualDom.attribute "sizes"
+
+
+{-| The kind of virtual keyboard to show, such as `numeric` or `email`. -}
+inputmode : String -> Attribute msg
+inputmode =
+  VirtualDom.attribute "inputmode"
+
+
+{-| What the enter key of a virtual keyboard does, such as `search` or `send`. -}
+enterkeyhint : String -> Attribute msg
+enterkeyhint =
+  VirtualDom.attribute "enterkeyhint"
+
+
+{-| Whether an element and everything in it ignores the user. -}
+inert : Bool -> Attribute msg
+inert =
+  boolProperty "inert"
+
+
+{-| Makes an element a popover: `auto`, `manual` or `hint`. -}
+popover : String -> Attribute msg
+popover =
+  VirtualDom.attribute "popover"

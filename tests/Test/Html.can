@@ -28,6 +28,8 @@ main =
         , tableTests
         , mediaTests
         , interactiveTests
+        , newerElementTests
+        , newerAttributeTests
         , attributeTests
         , eventTests
         , keyedTests
@@ -1128,3 +1130,39 @@ helperExerciseTests =
             TestHelper.getTag (sampleView8 "a" 1 True "d" 2 False "g" 8)
                 |> Expect.equal (Just "div")
         ]
+
+
+
+-- NEWER ELEMENTS AND ATTRIBUTES
+
+
+newerElementTests : Test
+newerElementTests =
+    describe "Html newer elements"
+        (List.map
+            (\( name, element ) -> test name (\_ -> Expect.equal (Just name) (TestHelper.getTag (element [] []))))
+            [ ( "picture", Html.picture )
+            , ( "dialog", Html.dialog )
+            , ( "search", Html.search )
+            , ( "template", Html.template )
+            , ( "slot", Html.slot )
+            ]
+        )
+
+
+newerAttributeTests : Test
+newerAttributeTests =
+    describe "Html.Attributes newer"
+        (List.map
+            (\( key, attribute ) -> test key (\_ -> Expect.equal key (TestHelper.getAttrKey attribute)))
+            [ ( "muted", Attr.muted True )
+            , ( "playsInline", Attr.playsinline True )
+            , ( "inert", Attr.inert True )
+            , ( "loading", Attr.loading "lazy" )
+            , ( "srcset", Attr.srcset "a.png 2x" )
+            , ( "sizes", Attr.sizes "100vw" )
+            , ( "inputmode", Attr.inputmode "numeric" )
+            , ( "enterkeyhint", Attr.enterkeyhint "search" )
+            , ( "popover", Attr.popover "auto" )
+            ]
+        )
